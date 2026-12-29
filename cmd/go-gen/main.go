@@ -1,0 +1,383 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"unit-test/cmd/go-gen/internal"
+)
+
+const (
+	colorReset  = "\033[0m"
+	colorGreen  = "\033[32m"
+	colorYellow = "\033[33m"
+	colorRed    = "\033[31m"
+	colorBlue   = "\033[34m"
+	colorCyan   = "\033[36m"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		printUsage()
+		os.Exit(1)
+	}
+
+	command := os.Args[1]
+
+	switch command {
+	case "go-gen-test-all":
+		generateAll()
+	case "go-gen-module":
+		generateModule()
+	case "go-update-module":
+		updateModule()
+	case "go-gen-update-all":
+		updateAll()
+	case "go-gen-setup":
+		setupModule()
+	default:
+		printUsage()
+		os.Exit(1)
+	}
+}
+
+func printUsage() {
+	fmt.Println(colorCyan + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Println(colorCyan + "║          Go Test Generator CLI Tool                    ║" + colorReset)
+	fmt.Println(colorCyan + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Commands:")
+	fmt.Println("  " + colorGreen + "go-gen-setup" + colorReset + "        - Setup go-gen for this project")
+	fmt.Println("  " + colorGreen + "go-gen-test-all" + colorReset + "     - Generate all missing test files")
+	fmt.Println("  " + colorGreen + "go-gen-module" + colorReset + "       - Interactive module selector (generate new)")
+	fmt.Println("  " + colorGreen + "go-update-module" + colorReset + "    - Update existing tests with new functions")
+	fmt.Println("  " + colorGreen + "go-gen-update-all" + colorReset + "   - Check and update ALL modules")
+	fmt.Println()
+	fmt.Println("Usage:")
+	fmt.Println("  go run cmd/go-gen/main.go go-gen-setup")
+	fmt.Println("  go run cmd/go-gen/main.go go-gen-test-all")
+	fmt.Println("  go run cmd/go-gen/main.go go-gen-module")
+	fmt.Println("  go run cmd/go-gen/main.go go-update-module")
+	fmt.Println("  go run cmd/go-gen/main.go go-gen-update-all")
+	fmt.Println()
+}
+
+func generateAll() {
+	fmt.Println(colorCyan + "\n🔍 Scanning for modules..." + colorReset)
+
+	scanner := internal.NewScanner()
+	modules, err := scanner.DetectModules()
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error scanning modules: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	if len(modules) == 0 {
+		fmt.Println(colorYellow + "⚠️  No modules found in internal/controllers/" + colorReset)
+		return
+	}
+
+	fmt.Printf(colorBlue+"📋 Found %d module(s): %s\n\n"+colorReset, len(modules), strings.Join(modules, ", "))
+
+	generator := internal.NewGenerator()
+	generated := 0
+	skipped := 0
+
+	for _, module := range modules {
+		status := generator.CheckModuleStatus(module)
+
+		if status.AllExist {
+			fmt.Printf(colorYellow+"⏭️  Skipping %s (tests already exist)\n"+colorReset, module)
+			skipped++
+			continue
+		}
+
+		fmt.Printf(colorBlue+"📝 Generating tests for \"%s\"...\n"+colorReset, module)
+
+		err := generator.GenerateModule(module)
+		if err != nil {
+			fmt.Printf(colorRed+"❌ Failed to generate %s: %v\n"+colorReset, module, err)
+			continue
+		}
+
+		generated++
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Printf(colorGreen+"║  ✅ Generated: %d module(s)                            ║\n"+colorReset, generated)
+	fmt.Printf(colorYellow+"║  ⏭️  Skipped: %d module(s)                            ║\n"+colorReset, skipped)
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Run tests with: go test ./tests/... -v")
+	fmt.Println()
+}
+
+func generateModule() {
+	fmt.Println(colorCyan + "\n🔍 Scanning for modules..." + colorReset)
+
+	scanner := internal.NewScanner()
+	modules, err := scanner.DetectModules()
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error scanning modules: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	if len(modules) == 0 {
+		fmt.Println(colorYellow + "⚠️  No modules found in internal/controllers/" + colorReset)
+		return
+	}
+
+	generator := internal.NewGenerator()
+
+	fmt.Println(colorCyan + "\n📋 Available Modules:" + colorReset)
+	fmt.Println()
+
+	var moduleNames []string
+	for _, module := range modules {
+		status := generator.CheckModuleStatus(module)
+		if status.AllExist {
+			fmt.Printf("  • %-15s (✅ tests exist)\n", module)
+		} else {
+			fmt.Printf("  • %-15s (❌ tests missing)\n", module)
+		}
+		moduleNames = append(moduleNames, module)
+	}
+	fmt.Println()
+
+	reader := bufio.NewReader(os.Stdin)
+	fmt.Print("Enter module name to generate tests (or 'cancel' to exit): ")
+	input, _ := reader.ReadString('\n')
+	input = strings.TrimSpace(strings.ToLower(input))
+
+	if input == "cancel" || input == "" {
+		fmt.Println(colorYellow + "\n⚠️  Cancelled." + colorReset)
+		return
+	}
+
+	// Validate module name
+	var selectedModule string
+	for _, module := range modules {
+		if strings.ToLower(module) == input {
+			selectedModule = module
+			break
+		}
+	}
+
+	if selectedModule == "" {
+		fmt.Printf(colorRed+"\n❌ Invalid module name: '%s'\n"+colorReset, input)
+		fmt.Println("Available modules: " + strings.Join(moduleNames, ", "))
+		os.Exit(1)
+	}
+
+	fmt.Printf(colorBlue+"\n📝 Generating tests for \"%s\"...\n\n"+colorReset, selectedModule)
+
+	err = generator.GenerateModule(selectedModule)
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Failed to generate tests: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Println(colorGreen + "║  ✅ Tests generated successfully!                      ║" + colorReset)
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Run tests with: go test ./tests/... -v")
+	fmt.Println()
+}
+
+func updateModule() {
+	fmt.Println(colorCyan + "\n🔍 Scanning for modules..." + colorReset)
+
+	scanner := internal.NewScanner()
+	modules, err := scanner.DetectModules()
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error scanning modules: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	if len(modules) == 0 {
+		fmt.Println(colorYellow + "⚠️  No modules found in internal/controllers/" + colorReset)
+		return
+	}
+
+	fmt.Println(colorCyan + "\n📋 Available Modules:" + colorReset)
+	fmt.Println()
+
+	var moduleNames []string
+	for _, module := range modules {
+		fmt.Printf("  • %s\n", module)
+		moduleNames = append(moduleNames, module)
+	}
+	fmt.Println()
+
+	reader := bufio.NewReader(os.Stdin)
+	fmt.Print("Enter module name to update tests (or 'cancel' to exit): ")
+	input, _ := reader.ReadString('\n')
+	input = strings.TrimSpace(strings.ToLower(input))
+
+	if input == "cancel" || input == "" {
+		fmt.Println(colorYellow + "\n⚠️  Cancelled." + colorReset)
+		return
+	}
+
+	// Validate module name
+	var selectedModule string
+	for _, module := range modules {
+		if strings.ToLower(module) == input {
+			selectedModule = module
+			break
+		}
+	}
+
+	if selectedModule == "" {
+		fmt.Printf(colorRed+"\n❌ Invalid module name: '%s'\n"+colorReset, input)
+		fmt.Println("Available modules: " + strings.Join(moduleNames, ", "))
+		os.Exit(1)
+	}
+
+	// Update the module
+	updater := internal.NewUpdater()
+	err = updater.UpdateModule(selectedModule)
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Failed to update tests: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Println(colorGreen + "║  ✅ Tests updated successfully!                        ║" + colorReset)
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Run tests with: go test ./tests/... -v")
+	fmt.Println()
+}
+
+func updateAll() {
+	fmt.Println(colorCyan + "\n🔍 Scanning all modules for updates..." + colorReset)
+
+	scanner := internal.NewScanner()
+	modules, err := scanner.DetectModules()
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error scanning modules: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	if len(modules) == 0 {
+		fmt.Println(colorYellow + "⚠️  No modules found in internal/controllers/" + colorReset)
+		return
+	}
+
+	fmt.Printf(colorBlue+"\n📊 Found %d module(s) to check\n\n"+colorReset, len(modules))
+
+	updater := internal.NewUpdater()
+
+	for _, module := range modules {
+		fmt.Printf(colorCyan+"📋 Module: %s\n"+colorReset, module)
+		err = updater.UpdateModule(module)
+		if err != nil {
+			fmt.Printf(colorRed+"  ❌ Error checking %s: %v\n"+colorReset, module, err)
+			continue
+		}
+		fmt.Println()
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Printf(colorGreen+"║  📊 Total modules checked: %d\n"+colorReset, len(modules))
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Run tests with: go test ./tests/... -v")
+	fmt.Println()
+}
+
+func setupModule() {
+	fmt.Println(colorCyan + "\n🔧 Setting up go-gen for this project..." + colorReset)
+
+	// Read go.mod to get module name
+	goModPath := "go.mod"
+	if _, err := os.Stat(goModPath); os.IsNotExist(err) {
+		fmt.Printf(colorRed + "❌ go.mod not found in current directory\n" + colorReset)
+		fmt.Println("Please run this command from your project root")
+		os.Exit(1)
+	}
+
+	content, err := os.ReadFile(goModPath)
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error reading go.mod: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	lines := strings.Split(string(content), "\n")
+	var moduleName string
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "module ") {
+			moduleName = strings.TrimSpace(strings.TrimPrefix(line, "module"))
+			break
+		}
+	}
+
+	if moduleName == "" {
+		fmt.Printf(colorRed + "❌ Could not find module name in go.mod\n" + colorReset)
+		os.Exit(1)
+	}
+
+	fmt.Printf(colorBlue+"📦 Detected module: %s\n"+colorReset, moduleName)
+
+	// Update main.go with correct import
+	mainFilePath := "cmd/go-gen/main.go"
+	mainContent, err := os.ReadFile(mainFilePath)
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Error reading %s: %v\n"+colorReset, mainFilePath, err)
+		os.Exit(1)
+	}
+
+	oldImport := `"unit-test/cmd/go-gen/internal"`
+	newImport := fmt.Sprintf(`"%s/cmd/go-gen/internal"`, moduleName)
+
+	updatedContent := strings.ReplaceAll(string(mainContent), oldImport, newImport)
+
+	if string(mainContent) == updatedContent {
+		fmt.Println(colorYellow + "⚠️  Import path already correct or not found" + colorReset)
+	} else {
+		err = os.WriteFile(mainFilePath, []byte(updatedContent), 0644)
+		if err != nil {
+			fmt.Printf(colorRed+"❌ Error writing %s: %v\n"+colorReset, mainFilePath, err)
+			os.Exit(1)
+		}
+		fmt.Printf(colorGreen+"✅ Updated import path in %s\n"+colorReset, mainFilePath)
+	}
+
+	// Also update internal package files
+	internalDir := "cmd/go-gen/internal"
+	if _, err := os.Stat(internalDir); !os.IsNotExist(err) {
+		entries, err := os.ReadDir(internalDir)
+		if err == nil {
+			for _, entry := range entries {
+				if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".go") {
+					filePath := filepath.Join(internalDir, entry.Name())
+					content, err := os.ReadFile(filePath)
+					if err == nil {
+						updated := strings.ReplaceAll(string(content), oldImport, newImport)
+						if string(content) != updated {
+							os.WriteFile(filePath, []byte(updated), 0644)
+						}
+					}
+				}
+			}
+		}
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Println(colorGreen + "║  ✅ Setup complete!                                    ║" + colorReset)
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("You can now run: go run cmd/go-gen/main.go go-gen-module")
+	fmt.Println()
+}

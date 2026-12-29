@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Local configuration and secrets
+.env
+config.yaml
+
+# Go build output
+/bin/
+*.exe
+*.out
+
+# Test and coverage output
+coverage.out
+coverage.html
+
+# IDE settings
+.idea/
+.vscode/
