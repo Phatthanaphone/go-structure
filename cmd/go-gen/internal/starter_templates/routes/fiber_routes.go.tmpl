@@ -1,0 +1,6 @@
+package routes
+import ("{{MODULE_PATH}}/internal/controllers"; "github.com/gofiber/fiber/v2")
+func Install(app *fiber.App, example *controllers.ExampleController) {
+ app.Get("/health", func(c *fiber.Ctx) error { return c.JSON(fiber.Map{"status":"ok"}) })
+ example.RegisterRoutes(app)
+}

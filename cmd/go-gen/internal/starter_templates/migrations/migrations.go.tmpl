@@ -1,0 +1,4 @@
+package migrations
+import ("{{MODULE_PATH}}/internal/models"; "gorm.io/gorm")
+// MigrateAll is convenient for local development. Use versioned migrations for production deployments.
+func MigrateAll(db *gorm.DB) error { return db.AutoMigrate(&models.Example{}) }

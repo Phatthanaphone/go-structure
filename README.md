@@ -179,8 +179,21 @@ It also creates go.mod when one does not already exist. Existing directories, fi
 The starter example includes:
 
     main.go
+    .env.example
+    .gitignore
+    config/env.go
+    database/sqlite.go
+    errs/errors.go
+    logs/loggers.go
+    middleware/logging.go
+    migrations/migrations.go
+    paginates/pagination.go
+    routes/fiber_routes.go
+    validation/fiber.go
+    validation/id.go
     internal/models/example.go
     internal/requests/example_request.go
+    internal/responses/example_response.go
     internal/repositories/example_repository.go
     internal/services/example_service.go
     internal/controllers/example_controller.go
@@ -190,6 +203,23 @@ The starter example includes:
     tests/integration/example_repository_test.go
 
 After initialization, use the example module as a reference, add your own modules, and run go-gen-test-all to generate their tests.
+
+Every application folder contains working code. The starter wires configuration,
+SQLite, migrations, JSON logging, HTTP routes, validation, pagination, errors,
+and response DTOs into the example API. SQLite requires CGO and a C compiler.
+APP_PORT defaults to 8080; DATABASE_DSN defaults to app.db. Set these in your
+environment; .env.example is documentation and is not loaded automatically.
+
+Check the API with curl http://localhost:8080/health after running go run .
+The generated README contains CRUD request examples.
+
+This is a development starter: pagination currently slices results in memory,
+and migrations use AutoMigrate. Existing source files are never replaced by
+init; to see the fully wired updated example, generate a fresh project directory.
+
+Check the installed release with:
+
+    go-gen version
 
 ### go-gen-test-all
 

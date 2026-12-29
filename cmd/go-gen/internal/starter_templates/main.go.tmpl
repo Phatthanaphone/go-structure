@@ -1,0 +1,33 @@
+package main
+import (
+ "{{MODULE_PATH}}/config"
+ "{{MODULE_PATH}}/database"
+ "{{MODULE_PATH}}/internal/controllers"
+ "{{MODULE_PATH}}/internal/repositories"
+ "{{MODULE_PATH}}/internal/services"
+ "{{MODULE_PATH}}/logs"
+ "{{MODULE_PATH}}/middleware"
+ "{{MODULE_PATH}}/migrations"
+ "{{MODULE_PATH}}/responses"
+ "{{MODULE_PATH}}/routes"
+ "github.com/gofiber/fiber/v2"
+ "github.com/gofiber/fiber/v2/middleware/recover"
+ "os"
+)
+func main() {
+ logger := logs.New()
+ cfg, err := config.Load()
+ if err != nil { logger.Error("configuration failed", "error", err); os.Exit(1) }
+ db, err := database.Open(cfg.DatabaseDSN)
+ if err != nil { logger.Error("database failed", "error", err); os.Exit(1) }
+ sqlDB, err := db.DB()
+ if err != nil { logger.Error("database handle failed", "error", err); os.Exit(1) }
+ defer sqlDB.Close()
+ if err := migrations.MigrateAll(db); err != nil { logger.Error("migration failed", "error", err); return }
+ service := services.NewExampleService(repositories.NewExampleRepository(db))
+ app := fiber.New(fiber.Config{ErrorHandler: responses.NewErrorResponse})
+ app.Use(recover.New(), middleware.Logger(logger))
+ routes.Install(app, controllers.NewExampleController(service))
+ logger.Info("listening", "port", cfg.Port)
+ if err := app.Listen(":" + cfg.Port); err != nil { logger.Error("server stopped", "error", err) }
+}

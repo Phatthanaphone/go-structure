@@ -1,0 +1,11 @@
+package responses
+import "{{MODULE_PATH}}/internal/models"
+type ExampleResponse struct {
+ ID uint `json:"id"`
+ Name string `json:"name"`
+}
+func FromExample(e *models.Example) ExampleResponse { return ExampleResponse{ID:e.ID, Name:e.Name} }
+func FromExamples(items []models.Example) []ExampleResponse {
+ result := make([]ExampleResponse, 0, len(items))
+ for i := range items { result = append(result, FromExample(&items[i])) }; return result
+}

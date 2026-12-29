@@ -1,0 +1,17 @@
+package responses
+import ("errors"; "net/http"; "{{MODULE_PATH}}/errs"; "github.com/gofiber/fiber/v2"; "gorm.io/gorm")
+type APIResponse struct { Message string `json:"message"`; Data any `json:"data,omitempty"` }
+func NewSuccessResponse(c *fiber.Ctx, message string, data any) error { return c.Status(200).JSON(APIResponse{message, data}) }
+func NewCreatedResponse(c *fiber.Ctx, message string, data any) error { return c.Status(201).JSON(APIResponse{message, data}) }
+func NewNoContentResponse(c *fiber.Ctx) error { return c.SendStatus(204) }
+func NewErrorResponse(c *fiber.Ctx, err error) error {
+ status, message := 500, "internal server error"
+ var appErr *errs.AppError
+ var fiberErr *fiber.Error
+ switch {
+ case errors.As(err, &appErr): status, message = appErr.Status, appErr.Message
+ case errors.Is(err, gorm.ErrRecordNotFound): status, message = 404, "record not found"
+ case errors.As(err, &fiberErr): status, message = fiberErr.Code, http.StatusText(fiberErr.Code)
+ }
+ return c.Status(status).JSON(fiber.Map{"error":message})
+}

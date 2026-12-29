@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/Phatthanaphone/go-structure/cmd/go-gen/internal"
@@ -28,6 +29,12 @@ func main() {
 	command := os.Args[1]
 
 	switch command {
+	case "version", "--version":
+		version := "development"
+		if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+			version = info.Main.Version
+		}
+		fmt.Println("go-gen", version)
 	case "new":
 		newProject(os.Args[2:])
 	case "go-gen-test-all":
@@ -52,6 +59,7 @@ func printUsage() {
 	fmt.Println(colorCyan + "╚════════════════════════════════════════════════════════╝" + colorReset)
 	fmt.Println()
 	fmt.Println("Commands:")
+	fmt.Println("  version - Show installed version")
 	fmt.Println("  " + colorGreen + "new <project> [--module path]" + colorReset + " - Create a new project")
 	fmt.Println("  " + colorGreen + "init [module-path]" + colorReset + " - Create a new Go project structure")
 	fmt.Println("  " + colorGreen + "go-gen-test-all" + colorReset + "     - Generate all missing test files")
@@ -126,6 +134,7 @@ func newProject(args []string) {
 		setupArgs = append(setupArgs, modulePath)
 	}
 	setupModule(setupArgs)
+	fmt.Printf("Enter your project first: cd %q\n", projectPath)
 }
 
 func generateAll() {

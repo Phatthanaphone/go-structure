@@ -1,0 +1,49 @@
+package controllers
+import (
+ "{{MODULE_PATH}}/errs"
+ "{{MODULE_PATH}}/internal/requests"
+ dto "{{MODULE_PATH}}/internal/responses"
+ "{{MODULE_PATH}}/internal/services"
+ "{{MODULE_PATH}}/paginates"
+ "{{MODULE_PATH}}/responses"
+ "{{MODULE_PATH}}/validation"
+ "github.com/gofiber/fiber/v2"
+)
+type ExampleController struct { service services.ExampleService }
+func NewExampleController(s services.ExampleService) *ExampleController { return &ExampleController{service:s} }
+func (c *ExampleController) RegisterRoutes(router fiber.Router) {
+ g := router.Group("/examples")
+ g.Get("/", c.List); g.Get("/:id", c.Get); g.Post("/", c.Create); g.Put("/:id", c.Update); g.Delete("/:id", c.Delete)
+}
+func (c *ExampleController) List(ctx *fiber.Ctx) error {
+ items, err := c.service.List()
+ if err != nil { return responses.NewErrorResponse(ctx, err) }
+ page := paginates.New(ctx.QueryInt("page",1), ctx.QueryInt("limit",20))
+ start, end := page.Bounds(len(items))
+ return responses.NewSuccessResponse(ctx,"Examples retrieved",fiber.Map{"items":dto.FromExamples(items[start:end]),"total":len(items),"page":page.Number,"limit":page.Size})
+}
+func (c *ExampleController) Get(ctx *fiber.Ctx) error {
+ id, err := validation.ParseID(ctx); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ item, err := c.service.Get(id); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ return responses.NewSuccessResponse(ctx,"Example retrieved",dto.FromExample(item))
+}
+func (c *ExampleController) Create(ctx *fiber.Ctx) error {
+ var req requests.CreateExampleRequest
+ if err := ctx.BodyParser(&req); err != nil { return responses.NewErrorResponse(ctx,errs.BadRequest("invalid request body")) }
+ if err := validation.Name(req.Name); err != nil { return responses.NewErrorResponse(ctx,err) }
+ item, err := c.service.Create(&req); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ return responses.NewCreatedResponse(ctx,"Example created",dto.FromExample(item))
+}
+func (c *ExampleController) Update(ctx *fiber.Ctx) error {
+ id, err := validation.ParseID(ctx); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ var req requests.UpdateExampleRequest
+ if err := ctx.BodyParser(&req); err != nil { return responses.NewErrorResponse(ctx,errs.BadRequest("invalid request body")) }
+ if err := validation.Name(req.Name); err != nil { return responses.NewErrorResponse(ctx,err) }
+ item, err := c.service.Update(id,&req); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ return responses.NewSuccessResponse(ctx,"Example updated",dto.FromExample(item))
+}
+func (c *ExampleController) Delete(ctx *fiber.Ctx) error {
+ id, err := validation.ParseID(ctx); if err != nil { return responses.NewErrorResponse(ctx,err) }
+ if err := c.service.Delete(id); err != nil { return responses.NewErrorResponse(ctx,err) }
+ return responses.NewNoContentResponse(ctx)
+}

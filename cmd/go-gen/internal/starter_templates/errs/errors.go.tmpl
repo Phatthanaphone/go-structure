@@ -1,0 +1,4 @@
+package errs
+type AppError struct { Status int; Message string }
+func (e *AppError) Error() string { return e.Message }
+func BadRequest(message string) error { return &AppError{Status:400, Message:message} }

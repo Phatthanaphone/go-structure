@@ -2,6 +2,7 @@ package internal
 
 import (
 	"fmt"
+	"go/format"
 	"os"
 	"path/filepath"
 	"strings"
@@ -335,6 +336,13 @@ func createStarterFiles(root, modulePath string) ([]string, error) {
 		}, "\n"),
 	}
 
+	complete, err := completeStarterFiles()
+	if err != nil {
+		return nil, err
+	}
+	for path, content := range complete {
+		files[path] = content
+	}
 	var created []string
 	for relativePath, content := range files {
 		path := filepath.Join(root, relativePath)
@@ -345,6 +353,13 @@ func createStarterFiles(root, modulePath string) ([]string, error) {
 		}
 
 		content = strings.ReplaceAll(content, starterModuleToken, modulePath)
+		if strings.HasSuffix(relativePath, ".go") {
+			formatted, err := format.Source([]byte(content))
+			if err != nil {
+				return nil, fmt.Errorf("format %s: %w", relativePath, err)
+			}
+			content = string(formatted)
+		}
 		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 			return nil, fmt.Errorf("create %s: %w", relativePath, err)
 		}

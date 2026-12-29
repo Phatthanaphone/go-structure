@@ -1,0 +1,14 @@
+package paginates
+type Page struct { Number int; Size int }
+func New(number, size int) Page {
+ if number < 1 { number = 1 }; if size < 1 { size = 20 }; if size > 100 { size = 100 }
+ return Page{Number:number, Size:size}
+}
+func (p Page) Bounds(total int) (int, int) {
+ // Avoid overflowing for very large client-supplied page numbers.
+ if total <= 0 || p.Size <= 0 || p.Number < 1 || p.Number-1 > total/p.Size { return total, total }
+ start := (p.Number-1)*p.Size
+ end := start + p.Size
+ if end > total { end = total }
+ return start, end
+}
