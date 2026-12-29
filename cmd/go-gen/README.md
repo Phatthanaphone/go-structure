@@ -6,6 +6,7 @@ A CLI tool to automatically generate and update test files for Go projects follo
 
 | Command | When to Use |
 |---------|-------------|
+| `new` | Create a new project and starter code |
 | `init` | Create a new Go project folder structure |
 | `go-gen-test-all` | First time setup - generate all tests |
 | `go-gen-module` | Add tests for one specific new module |
@@ -28,12 +29,10 @@ Install the CLI without cloning the repository:
 go install github.com/Phatthanaphone/go-structure/cmd/go-gen@latest
 ```
 
-Create a new project structure:
+Create a new project and starter code:
 
 ```bash
-mkdir my-api
-cd my-api
-go-gen init example.com/my-user/my-api
+go-gen new my-api --module example.com/my-user/my-api
 ```
 
 The complete user guide is available in the repository root README.

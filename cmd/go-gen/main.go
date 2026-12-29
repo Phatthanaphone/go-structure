@@ -28,6 +28,8 @@ func main() {
 	command := os.Args[1]
 
 	switch command {
+	case "new":
+		newProject(os.Args[2:])
 	case "go-gen-test-all":
 		generateAll()
 	case "go-gen-module":
@@ -50,6 +52,7 @@ func printUsage() {
 	fmt.Println(colorCyan + "╚════════════════════════════════════════════════════════╝" + colorReset)
 	fmt.Println()
 	fmt.Println("Commands:")
+	fmt.Println("  " + colorGreen + "new <project> [--module path]" + colorReset + " - Create a new project")
 	fmt.Println("  " + colorGreen + "init [module-path]" + colorReset + " - Create a new Go project structure")
 	fmt.Println("  " + colorGreen + "go-gen-test-all" + colorReset + "     - Generate all missing test files")
 	fmt.Println("  " + colorGreen + "go-gen-module" + colorReset + "       - Interactive module selector (generate new)")
@@ -58,12 +61,71 @@ func printUsage() {
 	fmt.Println("  " + colorGreen + "go-gen-setup" + colorReset + "        - Alias for init")
 	fmt.Println()
 	fmt.Println("Usage:")
+	fmt.Println("  go-gen new my-api --module example.com/user/my-api")
 	fmt.Println("  go-gen init [module-path]")
 	fmt.Println("  go-gen go-gen-test-all")
 	fmt.Println("  go-gen go-gen-module")
 	fmt.Println("  go-gen go-update-module")
 	fmt.Println("  go-gen go-gen-update-all")
 	fmt.Println()
+}
+
+func newProject(args []string) {
+	if len(args) != 1 && len(args) != 3 {
+		fmt.Println(colorRed + "❌ Usage: go-gen new <project> [--module module-path]" + colorReset)
+		os.Exit(1)
+	}
+
+	projectPath := args[0]
+	modulePath := ""
+	if len(args) == 3 {
+		if args[1] != "--module" {
+			fmt.Println(colorRed + "❌ Usage: go-gen new <project> [--module module-path]" + colorReset)
+			os.Exit(1)
+		}
+		modulePath = strings.TrimSpace(args[2])
+	}
+
+	if info, err := os.Stat(projectPath); err == nil {
+		if !info.IsDir() {
+			fmt.Printf(colorRed+"❌ %s already exists and is not a directory\n"+colorReset, projectPath)
+			os.Exit(1)
+		}
+		entries, err := os.ReadDir(projectPath)
+		if err != nil {
+			fmt.Printf(colorRed+"❌ Cannot inspect %s: %v\n"+colorReset, projectPath, err)
+			os.Exit(1)
+		}
+		if len(entries) > 0 {
+			fmt.Printf(colorRed+"❌ Directory %s is not empty\n"+colorReset, projectPath)
+			fmt.Println("Choose a new directory or run 'go-gen init' inside an existing project.")
+			os.Exit(1)
+		}
+	} else if !os.IsNotExist(err) {
+		fmt.Printf(colorRed+"❌ Cannot inspect %s: %v\n"+colorReset, projectPath, err)
+		os.Exit(1)
+	} else if err := os.MkdirAll(projectPath, 0o755); err != nil {
+		fmt.Printf(colorRed+"❌ Cannot create %s: %v\n"+colorReset, projectPath, err)
+		os.Exit(1)
+	}
+
+	originalDir, err := os.Getwd()
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Cannot determine current directory: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+	defer os.Chdir(originalDir)
+
+	if err := os.Chdir(projectPath); err != nil {
+		fmt.Printf(colorRed+"❌ Cannot enter %s: %v\n"+colorReset, projectPath, err)
+		os.Exit(1)
+	}
+
+	setupArgs := []string{}
+	if modulePath != "" {
+		setupArgs = append(setupArgs, modulePath)
+	}
+	setupModule(setupArgs)
 }
 
 func generateAll() {

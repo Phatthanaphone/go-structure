@@ -18,15 +18,17 @@ Install the CLI:
 
 Go installs the executable as go-gen.
 
-Create a new project directory and initialize its structure:
+Create a new project directory and initialize its structure in one command:
 
-    mkdir my-api
+    go-gen new my-api --module example.com/my-user/my-api
+
+If you omit the module path, the project directory name is used:
+
+    go-gen new my-api
+
+Then enter the generated project:
+
     cd my-api
-    go-gen init example.com/my-user/my-api
-
-If you omit the module path, the current folder name is used:
-
-    go-gen init
 
 The init command creates the standard directories, a go.mod file, and a working example CRUD module with starter tests:
 
@@ -135,6 +137,14 @@ For a released version:
     go install github.com/Phatthanaphone/go-structure/cmd/go-gen@v1.0.0
 
 ## Commands
+
+### new <project> [--module module-path]
+
+Creates a new project directory, initializes the complete structure, writes starter source code, and generates an example CRUD module with tests.
+
+    go-gen new my-api --module example.com/my-user/my-api
+
+This is the recommended command for a new user. The target directory must not already contain files.
 
 ### init [module-path]
 
@@ -257,19 +267,14 @@ This is a compatibility alias for init. Prefer:
     # Install once
     go install github.com/Phatthanaphone/go-structure/cmd/go-gen@latest
 
-    # Create and enter your project
-    mkdir my-api
+    # Create the project and all starter files
+    go-gen new my-api --module example.com/my-user/my-api
+
+    # Enter the generated project
     cd my-api
 
-    # Create the project structure and go.mod
-    go-gen init example.com/my-user/my-api
-
-    # Add your source modules under internal/
-
-    # Generate tests for all detected modules
-    go-gen go-gen-test-all
-
-    # Run all tests
+    # Download dependencies and run tests
+    go mod tidy
     go test ./tests/... -v
 
 ### Add a new module
