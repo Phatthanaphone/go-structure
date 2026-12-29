@@ -9,7 +9,7 @@ You need Go 1.25 or newer and a C compiler for SQLite.
 ### 1. Install the CLI
 
 ```bash
-go install github.com/Phatthanaphone/go-structure/cmd/go-gen@v0.1.1
+go install github.com/Phatthanaphone/go-structure/cmd/go-gen@main
 ```
 
 ### 2. Check the version
@@ -18,7 +18,7 @@ go install github.com/Phatthanaphone/go-structure/cmd/go-gen@v0.1.1
 go-gen version
 ```
 
-You should see `go-gen v0.1.1`. If the command is not found, add Go's binary directory to your PATH on macOS or Linux with `export PATH="$(go env GOPATH)/bin:$PATH"`.
+The command prints the installed module version. If the command is not found, add Go's binary directory to your PATH on macOS or Linux with `export PATH="$(go env GOPATH)/bin:$PATH"`.
 
 ### 3. Create a project
 
@@ -64,6 +64,10 @@ curl http://localhost:8080/health
 curl -H 'Content-Type: application/json' -d '{"name":"My product"}' http://localhost:8080/examples/
 ```
 
+New projects use UUID v4 IDs. API errors contain a stable code, message and optional field errors. Install with `@main` until a new versioned release is published; `@latest` still resolves to the older tagged release.
+
+For an existing project with integer IDs, back up the database, add UUID columns, backfill a UUID for every record, update foreign keys and indexes, then switch the model, repository, service, routes and clients to UUIDs. Check every relationship before removing numeric columns. The CLI does not change existing data or rewrite existing files.
+
 ## Available commands
 
 Run these inside your project directory unless creating a new project.
@@ -81,7 +85,7 @@ Run these inside your project directory unless creating a new project.
 
 ## Proposed generators
 
-These commands are proposals and are unavailable in v0.1.1.
+These commands are proposals and are unavailable in the current CLI.
 
 | Proposed command | Purpose |
 | --- | --- |
@@ -104,7 +108,7 @@ go-gen generate product
 
 This command would create the product model, requests, response DTO, repository,
 service, controller, and unit and integration tests. It is not available in
-v0.1.1.
+the current CLI.
 
 For now, create the source files first, then generate missing tests from the
 project root.

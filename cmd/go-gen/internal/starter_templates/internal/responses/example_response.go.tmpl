@@ -1,7 +1,8 @@
 package responses
 import "{{MODULE_PATH}}/internal/models"
+import "github.com/google/uuid"
 type ExampleResponse struct {
- ID uint `json:"id"`
+ ID uuid.UUID `json:"id"`
  Name string `json:"name"`
 }
 func FromExample(e *models.Example) ExampleResponse { return ExampleResponse{ID:e.ID, Name:e.Name} }

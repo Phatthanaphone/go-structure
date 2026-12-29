@@ -1,0 +1,35 @@
+package services
+
+import (
+ "{{MODULE_PATH}}/internal/models"
+ "{{MODULE_PATH}}/internal/repositories"
+ "{{MODULE_PATH}}/internal/requests"
+ "github.com/google/uuid"
+)
+
+type ExampleService interface {
+ List() ([]models.Example,error)
+ Get(id uuid.UUID) (*models.Example,error)
+ Create(req *requests.CreateExampleRequest) (*models.Example,error)
+ Update(id uuid.UUID,req *requests.UpdateExampleRequest) (*models.Example,error)
+ Delete(id uuid.UUID) error
+}
+type exampleService struct { repo repositories.ExampleRepository }
+func NewExampleService(repo repositories.ExampleRepository) ExampleService { return &exampleService{repo:repo} }
+func (s *exampleService) List() ([]models.Example,error) { return s.repo.FindAll() }
+func (s *exampleService) Get(id uuid.UUID) (*models.Example,error) { return s.repo.FindByID(id) }
+func (s *exampleService) Create(req *requests.CreateExampleRequest) (*models.Example,error) {
+ entity := &models.Example{ID:uuid.New(),Name:req.Name}
+ if err := s.repo.Create(entity); err != nil { return nil,err }
+ return entity,nil
+}
+func (s *exampleService) Update(id uuid.UUID,req *requests.UpdateExampleRequest) (*models.Example,error) {
+ entity,err := s.Get(id); if err != nil { return nil,err }
+ entity.Name = req.Name
+ if err := s.repo.Update(entity); err != nil { return nil,err }
+ return entity,nil
+}
+func (s *exampleService) Delete(id uuid.UUID) error {
+ if _,err := s.Get(id); err != nil { return err }
+ return s.repo.Delete(id)
+}

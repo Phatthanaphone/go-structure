@@ -3,6 +3,9 @@ package internal
 import (
 	"encoding/json"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -183,12 +186,21 @@ type TemplateData struct {
 	CreateRequest string
 	UpdateRequest string
 	Timestamp     string
+	UsesUUID      bool
+	IDType        string
+	NewID         string
+	NextID        string
+	RouteID       string
+	MissingID     string
 }
 
 func (g *Generator) getTemplateData(module string) *TemplateData {
-	moduleCapital := capitalize(module)
+	return newTemplateData(module, modelUsesUUID(filepath.Join("internal", "models", module+".go"), capitalize(module)))
+}
 
-	return &TemplateData{
+func newTemplateData(module string, usesUUID bool) *TemplateData {
+	moduleCapital := capitalize(module)
+	data := &TemplateData{
 		Module:        module,
 		ModuleName:    getModuleName(),
 		ModuleLower:   strings.ToLower(module),
@@ -197,7 +209,61 @@ func (g *Generator) getTemplateData(module string) *TemplateData {
 		CreateRequest: "Create" + moduleCapital + "Request",
 		UpdateRequest: "Update" + moduleCapital + "Request",
 		Timestamp:     time.Now().Format("2006-01-02"),
+		IDType:        "uint",
+		NewID:         "1",
+		NextID:        "uint(len(m.Data) + 1)",
+		RouteID:       `"1"`,
+		MissingID:     "999",
 	}
+	if usesUUID {
+		data.UsesUUID = true
+		data.IDType = "uuid.UUID"
+		data.NewID = "uuid.New()"
+		data.NextID = "uuid.New()"
+		data.RouteID = "uuid.NewString()"
+		data.MissingID = "uuid.New()"
+	}
+	return data
+}
+
+// modelUsesUUID selects UUID test fixtures for UUID-based projects while
+// retaining numeric fixtures for existing projects.
+func modelUsesUUID(path, model string) bool {
+	file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+	if err != nil {
+		return false
+	}
+	for _, decl := range file.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.TYPE {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			typ, ok := spec.(*ast.TypeSpec)
+			if !ok || typ.Name.Name != model {
+				continue
+			}
+			fields, ok := typ.Type.(*ast.StructType)
+			if !ok {
+				return false
+			}
+			for _, field := range fields.Fields.List {
+				for _, name := range field.Names {
+					if name.Name != "ID" {
+						continue
+					}
+					selector, ok := field.Type.(*ast.SelectorExpr)
+					if !ok || selector.Sel.Name != "UUID" {
+						return false
+					}
+					pkg, ok := selector.X.(*ast.Ident)
+					return ok && pkg.Name == "uuid"
+				}
+			}
+			return false
+		}
+	}
+	return false
 }
 
 func pluralize(module string) string {

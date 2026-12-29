@@ -13,13 +13,21 @@ Try the API:
     curl http://localhost:8080/health
     curl -H 'Content-Type: application/json' -d '{"name":"First example"}' http://localhost:8080/examples/
     curl 'http://localhost:8080/examples/?page=1&limit=20'
-    curl http://localhost:8080/examples/1
-    curl -X PUT -H 'Content-Type: application/json' -d '{"name":"Updated"}' http://localhost:8080/examples/1
-    curl -X DELETE http://localhost:8080/examples/1
+    # Copy data.id from the create response into EXAMPLE_ID first.
+    EXAMPLE_ID='paste-the-created-uuid-here'
+    curl "http://localhost:8080/examples/$EXAMPLE_ID"
+    curl -X PUT -H 'Content-Type: application/json' -d '{"name":"Updated"}' "http://localhost:8080/examples/$EXAMPLE_ID"
+    curl -X DELETE "http://localhost:8080/examples/$EXAMPLE_ID"
 
 Every application folder contains code: configuration, SQLite connection, errors, logging, middleware, migrations, pagination, routing, validation, HTTP responses, and the example module's model, requests, response DTO, repository, service, controller.
 
 The example provides a local development starting point. It has no authentication. List pagination slices the fetched collection in memory; use database pagination for larger datasets. AutoMigrate is intended for development.
+
+Example IDs use UUID v4. A successful create response contains a UUID in data.id. Use that ID in GET, PUT and DELETE requests. Invalid IDs return HTTP 400 with a structured error.
+
+Errors have the shape {"success":false,"error":{"code":"BAD_REQUEST","message":"...","fields":{"name":"..."}}}. The fields property appears only for field validation errors. Available codes include BAD_REQUEST, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT and INTERNAL_ERROR. Internal failures return a generic public message.
+
+If you have an older project with integer IDs, back up the database, add UUID columns, backfill a UUID for every record, and update foreign keys and indexes. Then switch models, repositories, services, routes and clients to UUIDs. Check all relationships before removing numeric columns. Running init again preserves existing files and does not migrate data.
 
 Generate missing tests for additional modules:
 

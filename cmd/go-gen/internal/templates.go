@@ -14,6 +14,8 @@ import (
 	"{{.ModuleName}}/internal/requests"
 
 	"github.com/gofiber/fiber/v2"
+	{{if .UsesUUID}}"github.com/google/uuid"
+	{{end}}
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,22 +23,22 @@ import (
 type Mock{{.ModuleCapital}}Service struct{}
 
 func (m *Mock{{.ModuleCapital}}Service) List() ([]models.{{.ModuleCapital}}, error) {
-	return []models.{{.ModuleCapital}}{  {ID: 1, Name: "Test{{.ModuleCapital}}"}  }, nil
+	return []models.{{.ModuleCapital}}{  {ID: {{.NewID}}, Name: "Test{{.ModuleCapital}}"}  }, nil
 }
 
-func (m *Mock{{.ModuleCapital}}Service) Get(id uint) (*models.{{.ModuleCapital}}, error) {
+func (m *Mock{{.ModuleCapital}}Service) Get(id {{.IDType}}) (*models.{{.ModuleCapital}}, error) {
 	return &models.{{.ModuleCapital}}{ID: id, Name: "Test{{.ModuleCapital}}"}, nil
 }
 
 func (m *Mock{{.ModuleCapital}}Service) Create(req *requests.{{.CreateRequest}}) (*models.{{.ModuleCapital}}, error) {
-	return &models.{{.ModuleCapital}}{ID: 1, Name: req.Name}, nil
+	return &models.{{.ModuleCapital}}{ID: {{.NewID}}, Name: req.Name}, nil
 }
 
-func (m *Mock{{.ModuleCapital}}Service) Update(id uint, req *requests.{{.UpdateRequest}}) (*models.{{.ModuleCapital}}, error) {
+func (m *Mock{{.ModuleCapital}}Service) Update(id {{.IDType}}, req *requests.{{.UpdateRequest}}) (*models.{{.ModuleCapital}}, error) {
 	return &models.{{.ModuleCapital}}{ID: id, Name: req.Name}, nil
 }
 
-func (m *Mock{{.ModuleCapital}}Service) Delete(id uint) error {
+func (m *Mock{{.ModuleCapital}}Service) Delete(id {{.IDType}}) error {
 	return nil
 }
 
@@ -70,7 +72,7 @@ func Test{{.ModuleCapital}}Controller_Create(t *testing.T) {
 func Test{{.ModuleCapital}}Controller_Get(t *testing.T) {
 	app := setup{{.ModuleCapital}}TestApp()
 
-	req := httptest.NewRequest(http.MethodGet, "/{{.ModulePlural}}/1", nil)
+	req := httptest.NewRequest(http.MethodGet, "/{{.ModulePlural}}/"+{{.RouteID}}, nil)
 
 	resp, err := app.Test(req)
 
@@ -96,7 +98,7 @@ func Test{{.ModuleCapital}}Controller_Update(t *testing.T) {
 		Name: "Updated{{.ModuleCapital}}",
 	})
 
-	req := httptest.NewRequest(http.MethodPut, "/{{.ModulePlural}}/1", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPut, "/{{.ModulePlural}}/"+{{.RouteID}}, bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := app.Test(req)
@@ -108,7 +110,7 @@ func Test{{.ModuleCapital}}Controller_Update(t *testing.T) {
 func Test{{.ModuleCapital}}Controller_Delete(t *testing.T) {
 	app := setup{{.ModuleCapital}}TestApp()
 
-	req := httptest.NewRequest(http.MethodDelete, "/{{.ModulePlural}}/1", nil)
+	req := httptest.NewRequest(http.MethodDelete, "/{{.ModulePlural}}/"+{{.RouteID}}, nil)
 
 	resp, err := app.Test(req)
 
@@ -128,17 +130,19 @@ import (
 	"{{.ModuleName}}/internal/services"
 
 	"github.com/stretchr/testify/assert"
+	{{if .UsesUUID}}"github.com/google/uuid"
+	{{end}}
 	"gorm.io/gorm"
 )
 
 // Mock{{.ModuleCapital}}Repository is a mock implementation of {{.ModuleCapital}}Repository
 type Mock{{.ModuleCapital}}Repository struct {
-	Data map[uint]*models.{{.ModuleCapital}}
+	Data map[{{.IDType}}]*models.{{.ModuleCapital}}
 }
 
 func NewMock{{.ModuleCapital}}Repository() *Mock{{.ModuleCapital}}Repository {
 	return &Mock{{.ModuleCapital}}Repository{
-		Data: make(map[uint]*models.{{.ModuleCapital}}),
+		Data: make(map[{{.IDType}}]*models.{{.ModuleCapital}}),
 	}
 }
 
@@ -150,7 +154,7 @@ func (m *Mock{{.ModuleCapital}}Repository) FindAll() ([]models.{{.ModuleCapital}
 	return result, nil
 }
 
-func (m *Mock{{.ModuleCapital}}Repository) FindByID(id uint) (*models.{{.ModuleCapital}}, error) {
+func (m *Mock{{.ModuleCapital}}Repository) FindByID(id {{.IDType}}) (*models.{{.ModuleCapital}}, error) {
 	if v, ok := m.Data[id]; ok {
 		return v, nil
 	}
@@ -158,7 +162,7 @@ func (m *Mock{{.ModuleCapital}}Repository) FindByID(id uint) (*models.{{.ModuleC
 }
 
 func (m *Mock{{.ModuleCapital}}Repository) Create(entity *models.{{.ModuleCapital}}) error {
-	entity.ID = uint(len(m.Data) + 1)
+	entity.ID = {{.NextID}}
 	m.Data[entity.ID] = entity
 	return nil
 }
@@ -171,7 +175,7 @@ func (m *Mock{{.ModuleCapital}}Repository) Update(entity *models.{{.ModuleCapita
 	return nil
 }
 
-func (m *Mock{{.ModuleCapital}}Repository) Delete(id uint) error {
+func (m *Mock{{.ModuleCapital}}Repository) Delete(id {{.IDType}}) error {
 	if _, ok := m.Data[id]; !ok {
 		return gorm.ErrRecordNotFound
 	}
@@ -214,7 +218,7 @@ func Test{{.ModuleCapital}}Service_Get_NotFound(t *testing.T) {
 	repo := NewMock{{.ModuleCapital}}Repository()
 	service := services.New{{.ModuleCapital}}Service(repo)
 
-	res, err := service.Get(999)
+	res, err := service.Get({{.MissingID}})
 
 	assert.Nil(t, res)
 	assert.NotNil(t, err)

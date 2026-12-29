@@ -43,7 +43,7 @@ func TestScaffoldProjectCreatesProjectStructure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read go.mod: %v", err)
 	}
-	wantGoMod := "module example.com/catalog\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/gofiber/fiber/v2 v2.52.12\n\tgithub.com/stretchr/testify v1.11.1\n\tgorm.io/driver/sqlite v1.6.0\n\tgorm.io/gorm v1.31.1\n)\n"
+	wantGoMod := "module example.com/catalog\n\ngo 1.25.0\n\nrequire (\n\tgithub.com/gofiber/fiber/v2 v2.52.12\n\tgithub.com/google/uuid v1.6.0\n\tgithub.com/stretchr/testify v1.11.1\n\tgorm.io/driver/sqlite v1.6.0\n\tgorm.io/gorm v1.31.1\n)\n"
 	if string(content) != wantGoMod {
 		t.Fatalf("unexpected go.mod content:\n%s", content)
 	}

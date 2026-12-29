@@ -1,4 +1,18 @@
 package errs
-type AppError struct { Status int; Message string }
+
+import "net/http"
+
+type AppError struct {
+ Status int
+ Code string
+ Message string
+ Fields map[string]string
+}
 func (e *AppError) Error() string { return e.Message }
-func BadRequest(message string) error { return &AppError{Status:400, Message:message} }
+func BadRequest(message string) error { return &AppError{Status:http.StatusBadRequest,Code:"BAD_REQUEST",Message:message} }
+func Validation(message string, fields map[string]string) error { return &AppError{Status:http.StatusBadRequest,Code:"BAD_REQUEST",Message:message,Fields:fields} }
+func Unauthorized(message string) error { return &AppError{Status:http.StatusUnauthorized,Code:"UNAUTHORIZED",Message:message} }
+func Forbidden(message string) error { return &AppError{Status:http.StatusForbidden,Code:"FORBIDDEN",Message:message} }
+func NotFound(message string) error { return &AppError{Status:http.StatusNotFound,Code:"NOT_FOUND",Message:message} }
+func Conflict(message string) error { return &AppError{Status:http.StatusConflict,Code:"CONFLICT",Message:message} }
+func Internal() error { return &AppError{Status:http.StatusInternalServerError,Code:"INTERNAL_ERROR",Message:"internal server error"} }

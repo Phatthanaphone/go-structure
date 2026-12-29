@@ -1,0 +1,12 @@
+package models
+
+import "github.com/google/uuid"
+
+type Example struct {
+ ID uuid.UUID `json:"id" gorm:"type:char(36);primaryKey"`
+ Name string `json:"name" gorm:"not null"`
+}
+
+func (e *Example) EnsureID() {
+ if e.ID == uuid.Nil { e.ID = uuid.New() }
+}

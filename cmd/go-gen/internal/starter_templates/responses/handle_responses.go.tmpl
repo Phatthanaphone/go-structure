@@ -1,17 +1,40 @@
 package responses
-import ("errors"; "net/http"; "{{MODULE_PATH}}/errs"; "github.com/gofiber/fiber/v2"; "gorm.io/gorm")
+
+import (
+ "errors"
+ "net/http"
+ "{{MODULE_PATH}}/errs"
+ "github.com/gofiber/fiber/v2"
+ "gorm.io/gorm"
+)
+
 type APIResponse struct { Message string `json:"message"`; Data any `json:"data,omitempty"` }
-func NewSuccessResponse(c *fiber.Ctx, message string, data any) error { return c.Status(200).JSON(APIResponse{message, data}) }
-func NewCreatedResponse(c *fiber.Ctx, message string, data any) error { return c.Status(201).JSON(APIResponse{message, data}) }
-func NewNoContentResponse(c *fiber.Ctx) error { return c.SendStatus(204) }
-func NewErrorResponse(c *fiber.Ctx, err error) error {
- status, message := 500, "internal server error"
+type ErrorDetail struct { Code string `json:"code"`; Message string `json:"message"`; Fields map[string]string `json:"fields,omitempty"` }
+type ErrorResponse struct { Success bool `json:"success"`; Error ErrorDetail `json:"error"` }
+func NewSuccessResponse(c *fiber.Ctx,message string,data any) error { return c.Status(http.StatusOK).JSON(APIResponse{Message:message,Data:data}) }
+func NewCreatedResponse(c *fiber.Ctx,message string,data any) error { return c.Status(http.StatusCreated).JSON(APIResponse{Message:message,Data:data}) }
+func NewNoContentResponse(c *fiber.Ctx) error { return c.SendStatus(http.StatusNoContent) }
+func NewErrorResponse(c *fiber.Ctx,err error) error {
+ status := http.StatusInternalServerError
+ detail := ErrorDetail{Code:"INTERNAL_ERROR",Message:"internal server error"}
  var appErr *errs.AppError
  var fiberErr *fiber.Error
  switch {
- case errors.As(err, &appErr): status, message = appErr.Status, appErr.Message
- case errors.Is(err, gorm.ErrRecordNotFound): status, message = 404, "record not found"
- case errors.As(err, &fiberErr): status, message = fiberErr.Code, http.StatusText(fiberErr.Code)
+ case errors.As(err,&appErr): status = appErr.Status; detail = ErrorDetail{Code:appErr.Code,Message:appErr.Message,Fields:appErr.Fields}
+ case errors.Is(err,gorm.ErrRecordNotFound): status = http.StatusNotFound; detail = ErrorDetail{Code:"NOT_FOUND",Message:"record not found"}
+ case errors.As(err,&fiberErr):
+  status = fiberErr.Code
+  detail = ErrorDetail{Code:codeForStatus(status),Message:http.StatusText(status)}
  }
- return c.Status(status).JSON(fiber.Map{"error":message})
+ return c.Status(status).JSON(ErrorResponse{Success:false,Error:detail})
+}
+func codeForStatus(status int) string {
+ switch status {
+ case 400: return "BAD_REQUEST"
+ case 401: return "UNAUTHORIZED"
+ case 403: return "FORBIDDEN"
+ case 404: return "NOT_FOUND"
+ case 409: return "CONFLICT"
+ default: return "HTTP_ERROR"
+ }
 }
