@@ -36,6 +36,7 @@ type ScaffoldResult struct {
 	ModulePath    string
 	CreatedGoMod  bool
 	CreatedDirs   []string
+	CreatedFiles  []string
 	ExistingGoMod bool
 }
 
@@ -75,16 +76,21 @@ func ScaffoldProject(root, modulePath string) (*ScaffoldResult, error) {
 	if content, err := os.ReadFile(goModPath); err == nil {
 		result.ExistingGoMod = true
 		result.ModulePath = modulePathFromGoMod(string(content), modulePath)
-		return result, nil
 	} else if !os.IsNotExist(err) {
 		return nil, fmt.Errorf("read go.mod: %w", err)
+	} else {
+		goMod := fmt.Sprintf("module %s\n\ngo %s\n\nrequire (\n\tgithub.com/gofiber/fiber/v2 v2.52.12\n\tgithub.com/stretchr/testify v1.11.1\n\tgorm.io/driver/sqlite v1.6.0\n\tgorm.io/gorm v1.31.1\n)\n", modulePath, defaultGoVersion)
+		if err := os.WriteFile(goModPath, []byte(goMod), 0o644); err != nil {
+			return nil, fmt.Errorf("create go.mod: %w", err)
+		}
+		result.CreatedGoMod = true
 	}
 
-	goMod := fmt.Sprintf("module %s\n\ngo %s\n", modulePath, defaultGoVersion)
-	if err := os.WriteFile(goModPath, []byte(goMod), 0o644); err != nil {
-		return nil, fmt.Errorf("create go.mod: %w", err)
+	createdFiles, err := createStarterFiles(root, result.ModulePath)
+	if err != nil {
+		return nil, err
 	}
-	result.CreatedGoMod = true
+	result.CreatedFiles = createdFiles
 
 	return result, nil
 }

@@ -325,15 +325,36 @@ func setupModule(args []string) {
 		fmt.Printf(colorGreen+"✅ Created %s/\n"+colorReset, directory)
 	}
 
+	for _, file := range result.CreatedFiles {
+		fmt.Printf(colorGreen+"✅ Created %s\n"+colorReset, file)
+	}
+
+	if containsString(result.CreatedFiles, "internal/controllers/example_controller.go") {
+		if err := internal.NewGenerator().GenerateModule("example"); err != nil {
+			fmt.Printf(colorRed+"❌ Failed to generate starter tests: %v\n"+colorReset, err)
+			os.Exit(1)
+		}
+	}
+
 	fmt.Println()
 	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
 	fmt.Println(colorGreen + "║  ✅ Project structure created!                         ║" + colorReset)
 	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
 	fmt.Println()
 	fmt.Println("Next steps:")
-	fmt.Println("  1. Add your module files under internal/")
-	fmt.Println("  2. Run: go-gen go-gen-test-all")
+	fmt.Println("  1. Run: go mod tidy")
+	fmt.Println("  2. Run: go test ./...")
+	fmt.Println("  3. Run: go run .")
 	fmt.Println()
+}
+
+func containsString(values []string, target string) bool {
+	for _, value := range values {
+		if value == target {
+			return true
+		}
+	}
+	return false
 }
 
 func legacySetupModule() {

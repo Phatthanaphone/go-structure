@@ -28,13 +28,14 @@ If you omit the module path, the current folder name is used:
 
     go-gen init
 
-The init command creates the standard directories and a go.mod file. Add your module source files under internal/, then generate tests:
+The init command creates the standard directories, a go.mod file, and a working example CRUD module with starter tests:
 
-    go-gen go-gen-test-all
+    go mod tidy
+    go test ./...
 
-Run the generated tests:
+You can run the starter API with:
 
-    go test ./tests/... -v
+    go run .
 
 ## Requirements
 
@@ -163,9 +164,22 @@ The command creates:
     tests/unit/services/
     validation/
 
-It also creates go.mod when one does not already exist. Existing directories and an existing go.mod are preserved.
+It also creates go.mod when one does not already exist. Existing directories, files, and an existing go.mod are preserved.
 
-After initialization, add your models, requests, repositories, services, and controllers. Then use go-gen-test-all to generate tests.
+The starter example includes:
+
+    main.go
+    internal/models/example.go
+    internal/requests/example_request.go
+    internal/repositories/example_repository.go
+    internal/services/example_service.go
+    internal/controllers/example_controller.go
+    responses/handle_responses.go
+    tests/unit/controllers/example_controller_test.go
+    tests/unit/services/example_service_test.go
+    tests/integration/example_repository_test.go
+
+After initialization, use the example module as a reference, add your own modules, and run go-gen-test-all to generate their tests.
 
 ### go-gen-test-all
 
