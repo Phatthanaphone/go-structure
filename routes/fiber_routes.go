@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"unit-test/internal/controllers"
+	"github.com/Phatthanaphone/go-structure/internal/controllers"
 	"github.com/gofiber/fiber/v2"
 )
 

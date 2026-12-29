@@ -13,13 +13,13 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/gofiber/fiber/v2/middleware/requestid"
 
-	"unit-test/config"
-	"unit-test/database"
-	"unit-test/internal/controllers"
-	"unit-test/internal/repositories"
-	"unit-test/internal/services"
-	"unit-test/migrations"
-	"unit-test/routes"
+	"github.com/Phatthanaphone/go-structure/config"
+	"github.com/Phatthanaphone/go-structure/database"
+	"github.com/Phatthanaphone/go-structure/internal/controllers"
+	"github.com/Phatthanaphone/go-structure/internal/repositories"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/migrations"
+	"github.com/Phatthanaphone/go-structure/routes"
 )
 
 func main() {
@@ -68,7 +68,7 @@ func main() {
 		}
 		return c.Next()
 	})
-	serviceName := config.GetEnv("app.name", "unit-test")
+	serviceName := config.GetEnv("app.name", "go-structure")
 	app.Use(logger.New(logger.Config{
 		Format:     "{\"@timestamp\":\"${time}\",\"log.level\":\"info\",\"message\":\"http request\",\"http.request.method\":\"${method}\",\"http.response.status_code\":${status},\"event.duration\":\"${latency}\",\"client.ip\":\"${ip}\",\"url.path\":\"${path}\",\"trace.id\":\"${locals:requestid}\",\"service.name\":\"" + serviceName + "\"}",
 		TimeFormat: "2006-01-02T15:04:05.000Z07:00",

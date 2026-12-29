@@ -1,7 +1,7 @@
 package repositories
 
 import (
-	"unit-test/internal/models"
+	"github.com/Phatthanaphone/go-structure/internal/models"
 
 	"gorm.io/gorm"
 )

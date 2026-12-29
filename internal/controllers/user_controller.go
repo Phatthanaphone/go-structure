@@ -3,10 +3,10 @@ package controllers
 import (
 	"strconv"
 
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
-	"unit-test/responses"
-	"unit-test/validation"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/responses"
+	"github.com/Phatthanaphone/go-structure/validation"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -24,10 +24,10 @@ func NewUserController(service services.UserService) *UserController {
 // RegisterRoutes registers all user routes.
 func (c *UserController) RegisterRoutes(router fiber.Router) {
 	group := router.Group("/users")
-	group.Get("/", c.List)       // GET /users
-	group.Get("/:id", c.Get)     // GET /users/:id
-	group.Post("/", c.Create)    // POST /users
-	group.Put("/:id", c.Update)  // PUT /users/:id
+	group.Get("/", c.List)         // GET /users
+	group.Get("/:id", c.Get)       // GET /users/:id
+	group.Post("/", c.Create)      // POST /users
+	group.Put("/:id", c.Update)    // PUT /users/:id
 	group.Delete("/:id", c.Delete) // DELETE /users/:id
 }
 

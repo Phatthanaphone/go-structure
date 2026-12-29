@@ -1,10 +1,9 @@
 package category
 
-	import "github.com/stretchr/testify/mock"
+import "github.com/stretchr/testify/mock"
 
-	type CategoryRepositoryMock struct {
-		mock.Mock
-	}
+type CategoryRepositoryMock struct {
+	mock.Mock
+}
 
-	// TODO: Add mock implementations
-	
+// TODO: Add mock implementations

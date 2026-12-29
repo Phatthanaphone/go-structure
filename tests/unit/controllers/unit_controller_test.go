@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"unit-test/internal/controllers"
-	"unit-test/internal/models"
-	"unit-test/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/controllers"
+	"github.com/Phatthanaphone/go-structure/internal/models"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
@@ -19,7 +19,7 @@ import (
 type MockUnitService struct{}
 
 func (m *MockUnitService) List() ([]models.Unit, error) {
-	return []models.Unit{  {ID: 1, Name: "TestUnit"}  }, nil
+	return []models.Unit{{ID: 1, Name: "TestUnit"}}, nil
 }
 
 func (m *MockUnitService) Get(id uint) (*models.Unit, error) {

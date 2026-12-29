@@ -1,4 +1,4 @@
-module unit-test
+module github.com/Phatthanaphone/go-structure
 go 1.25.0
 
 require (

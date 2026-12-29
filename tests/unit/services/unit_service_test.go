@@ -3,10 +3,10 @@ package services_test
 import (
 	"testing"
 
-	"unit-test/internal/models"
-	"unit-test/internal/repositories"
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
+	"github.com/Phatthanaphone/go-structure/internal/models"
+	"github.com/Phatthanaphone/go-structure/internal/repositories"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
 
 	"github.com/stretchr/testify/assert"
 	"gorm.io/gorm"

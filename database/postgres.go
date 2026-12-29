@@ -2,8 +2,8 @@ package database
 
 import (
 	"fmt"
+	"github.com/Phatthanaphone/go-structure/config"
 	"log"
-	"unit-test/config"
 	"time"
 
 	"gorm.io/driver/postgres"

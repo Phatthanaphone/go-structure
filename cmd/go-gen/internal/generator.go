@@ -210,7 +210,7 @@ func getModuleName() string {
 	cmd := exec.Command("go", "mod", "edit", "-json")
 	output, err := cmd.Output()
 	if err != nil {
-		return "unit-test" // fallback
+		return "github.com/Phatthanaphone/go-structure" // fallback
 	}
 
 	var mod struct {
@@ -220,7 +220,7 @@ func getModuleName() string {
 	}
 
 	if err := json.Unmarshal(output, &mod); err != nil {
-		return "unit-test" // fallback
+		return "github.com/Phatthanaphone/go-structure" // fallback
 	}
 
 	return mod.Module.Path

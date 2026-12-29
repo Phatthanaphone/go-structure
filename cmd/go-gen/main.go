@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"unit-test/cmd/go-gen/internal"
+	"github.com/Phatthanaphone/go-structure/cmd/go-gen/internal"
 )
 
 const (
@@ -337,7 +337,7 @@ func setupModule() {
 		os.Exit(1)
 	}
 
-	oldImport := `"unit-test/cmd/go-gen/internal"`
+	oldImport := `"github.com/Phatthanaphone/go-structure/cmd/go-gen/internal"`
 	newImport := fmt.Sprintf(`"%s/cmd/go-gen/internal"`, moduleName)
 
 	updatedContent := strings.ReplaceAll(string(mainContent), oldImport, newImport)

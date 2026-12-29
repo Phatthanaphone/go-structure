@@ -3,10 +3,10 @@ package controllers
 import (
 	"strconv"
 
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
-	"unit-test/responses"
-	"unit-test/validation"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/responses"
+	"github.com/Phatthanaphone/go-structure/validation"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -24,10 +24,10 @@ func NewCategoryController(service services.CategoryService) *CategoryController
 // RegisterRoutes registers all category routes.
 func (c *CategoryController) RegisterRoutes(router fiber.Router) {
 	group := router.Group("/categories")
-	group.Get("/", c.List)       // GET /categories
-	group.Get("/:id", c.Get)     // GET /categories/:id
-	group.Post("/", c.Create)    // POST /categories
-	group.Put("/:id", c.Update)  // PUT /categories/:id
+	group.Get("/", c.List)         // GET /categories
+	group.Get("/:id", c.Get)       // GET /categories/:id
+	group.Post("/", c.Create)      // POST /categories
+	group.Put("/:id", c.Update)    // PUT /categories/:id
 	group.Delete("/:id", c.Delete) // DELETE /categories/:id
 }
 

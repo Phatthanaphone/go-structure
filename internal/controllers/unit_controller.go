@@ -3,10 +3,10 @@ package controllers
 import (
 	"strconv"
 
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
-	"unit-test/responses"
-	"unit-test/validation"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/responses"
+	"github.com/Phatthanaphone/go-structure/validation"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -24,10 +24,10 @@ func NewUnitController(service services.UnitService) *UnitController {
 // RegisterRoutes registers all unit routes.
 func (c *UnitController) RegisterRoutes(router fiber.Router) {
 	group := router.Group("/units")
-	group.Get("/", c.List)       // GET /units
-	group.Get("/:id", c.Get)     // GET /units/:id
-	group.Post("/", c.Create)    // POST /units
-	group.Put("/:id", c.Update)  // PUT /units/:id
+	group.Get("/", c.List)         // GET /units
+	group.Get("/:id", c.Get)       // GET /units/:id
+	group.Post("/", c.Create)      // POST /units
+	group.Put("/:id", c.Update)    // PUT /units/:id
 	group.Delete("/:id", c.Delete) // DELETE /units/:id
 }
 

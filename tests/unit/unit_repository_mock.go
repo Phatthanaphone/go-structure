@@ -1,10 +1,9 @@
 package unit
 
-	import "github.com/stretchr/testify/mock"
+import "github.com/stretchr/testify/mock"
 
-	type UnitRepositoryMock struct {
-		mock.Mock
-	}
+type UnitRepositoryMock struct {
+	mock.Mock
+}
 
-	// TODO: Add mock implementations
-	
+// TODO: Add mock implementations

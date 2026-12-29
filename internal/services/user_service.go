@@ -3,10 +3,10 @@ package services
 import (
 	"errors"
 
-	"unit-test/errs"
-	"unit-test/internal/models"
-	"unit-test/internal/repositories"
-	"unit-test/internal/requests"
+	"github.com/Phatthanaphone/go-structure/errs"
+	"github.com/Phatthanaphone/go-structure/internal/models"
+	"github.com/Phatthanaphone/go-structure/internal/repositories"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
 
 	"gorm.io/gorm"
 )

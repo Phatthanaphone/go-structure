@@ -1,8 +1,8 @@
 package migrations
 
 import (
+	"github.com/Phatthanaphone/go-structure/internal/models"
 	"gorm.io/gorm"
-	"unit-test/internal/models"
 )
 
 func MigrateAll(db *gorm.DB) error {

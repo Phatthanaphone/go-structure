@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"unit-test/config"
+	"github.com/Phatthanaphone/go-structure/config"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -20,7 +20,7 @@ func init() {
 	cfg.EncoderConfig.MessageKey = "message"
 	cfg.EncoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
 	cfg.EncoderConfig.StacktraceKey = ""
-	cfg.InitialFields = map[string]interface{}{"service.name": config.GetEnv("app.name", "unit-test")}
+	cfg.InitialFields = map[string]interface{}{"service.name": config.GetEnv("app.name", "go-structure")}
 	log, err = cfg.Build(zap.AddCallerSkip(1))
 	if err != nil {
 		fmt.Println(err)

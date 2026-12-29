@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"unit-test/logs"
+	"github.com/Phatthanaphone/go-structure/logs"
 	"time"
 
 	"github.com/gofiber/fiber/v2"

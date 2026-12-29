@@ -3,10 +3,10 @@ package controllers
 import (
 	"strconv"
 
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
-	"unit-test/responses"
-	"unit-test/validation"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/responses"
+	"github.com/Phatthanaphone/go-structure/validation"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -24,10 +24,10 @@ func NewExampleController(service services.ExampleService) *ExampleController {
 // RegisterRoutes registers all example routes.
 func (c *ExampleController) RegisterRoutes(router fiber.Router) {
 	group := router.Group("/examples")
-	group.Get("/", c.List)       // GET /examples
-	group.Get("/:id", c.Get)     // GET /examples/:id
-	group.Post("/", c.Create)    // POST /examples
-	group.Put("/:id", c.Update)  // PUT /examples/:id
+	group.Get("/", c.List)         // GET /examples
+	group.Get("/:id", c.Get)       // GET /examples/:id
+	group.Post("/", c.Create)      // POST /examples
+	group.Put("/:id", c.Update)    // PUT /examples/:id
 	group.Delete("/:id", c.Delete) // DELETE /examples/:id
 }
 

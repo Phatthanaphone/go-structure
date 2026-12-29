@@ -3,10 +3,10 @@ package controllers
 import (
 	"strconv"
 
-	"unit-test/internal/requests"
-	"unit-test/internal/services"
-	"unit-test/responses"
-	"unit-test/validation"
+	"github.com/Phatthanaphone/go-structure/internal/requests"
+	"github.com/Phatthanaphone/go-structure/internal/services"
+	"github.com/Phatthanaphone/go-structure/responses"
+	"github.com/Phatthanaphone/go-structure/validation"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -24,10 +24,10 @@ func NewProductController(service services.ProductService) *ProductController {
 // RegisterRoutes registers all product routes.
 func (c *ProductController) RegisterRoutes(router fiber.Router) {
 	group := router.Group("/products")
-	group.Get("/", c.List)       // GET /products
-	group.Get("/:id", c.Get)     // GET /products/:id
-	group.Post("/", c.Create)    // POST /products
-	group.Put("/:id", c.Update)  // PUT /products/:id
+	group.Get("/", c.List)         // GET /products
+	group.Get("/:id", c.Get)       // GET /products/:id
+	group.Post("/", c.Create)      // POST /products
+	group.Put("/:id", c.Update)    // PUT /products/:id
 	group.Delete("/:id", c.Delete) // DELETE /products/:id
 }
 

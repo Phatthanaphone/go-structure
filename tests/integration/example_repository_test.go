@@ -3,8 +3,8 @@ package integration_test
 import (
 	"testing"
 
-	"unit-test/internal/models"
-	"unit-test/internal/repositories"
+	"github.com/Phatthanaphone/go-structure/internal/models"
+	"github.com/Phatthanaphone/go-structure/internal/repositories"
 
 	"github.com/stretchr/testify/assert"
 	"gorm.io/driver/sqlite"

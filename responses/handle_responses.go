@@ -3,7 +3,7 @@ package responses
 import (
 	"net/http"
 
-	"unit-test/errs"
+	"github.com/Phatthanaphone/go-structure/errs"
 	"github.com/gofiber/fiber/v2"
 )
 

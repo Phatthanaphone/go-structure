@@ -1,11 +1,11 @@
 package category
 
-	import (
-		"testing"
-		"github.com/stretchr/testify/assert"
-	)
+import (
+	"github.com/stretchr/testify/assert"
+	"testing"
+)
 
-	func TestCategoryService(t *testing.T) {
-		// TODO: Write tests for category service
-		assert.True(t, true)
-	}
+func TestCategoryService(t *testing.T) {
+	// TODO: Write tests for category service
+	assert.True(t, true)
+}
