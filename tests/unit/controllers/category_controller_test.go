@@ -56,7 +56,7 @@ func TestCategoryController_Create(t *testing.T) {
 		Name: "TestCategory",
 	})
 
-	req := httptest.NewRequest(http.MethodPost, "/categorys/", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/categories/", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := app.Test(req)
@@ -68,7 +68,7 @@ func TestCategoryController_Create(t *testing.T) {
 func TestCategoryController_Get(t *testing.T) {
 	app := setupCategoryTestApp()
 
-	req := httptest.NewRequest(http.MethodGet, "/categorys/1", nil)
+	req := httptest.NewRequest(http.MethodGet, "/categories/1", nil)
 
 	resp, err := app.Test(req)
 
@@ -79,7 +79,7 @@ func TestCategoryController_Get(t *testing.T) {
 func TestCategoryController_List(t *testing.T) {
 	app := setupCategoryTestApp()
 
-	req := httptest.NewRequest(http.MethodGet, "/categorys/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/categories/", nil)
 
 	resp, err := app.Test(req)
 
@@ -94,7 +94,7 @@ func TestCategoryController_Update(t *testing.T) {
 		Name: "UpdatedCategory",
 	})
 
-	req := httptest.NewRequest(http.MethodPut, "/categorys/1", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPut, "/categories/1", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := app.Test(req)
@@ -106,7 +106,7 @@ func TestCategoryController_Update(t *testing.T) {
 func TestCategoryController_Delete(t *testing.T) {
 	app := setupCategoryTestApp()
 
-	req := httptest.NewRequest(http.MethodDelete, "/categorys/1", nil)
+	req := httptest.NewRequest(http.MethodDelete, "/categories/1", nil)
 
 	resp, err := app.Test(req)
 

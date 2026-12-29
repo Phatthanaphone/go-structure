@@ -178,6 +178,7 @@ type TemplateData struct {
 	Module        string
 	ModuleName    string
 	ModuleLower   string
+	ModulePlural  string
 	ModuleCapital string
 	CreateRequest string
 	UpdateRequest string
@@ -191,10 +192,21 @@ func (g *Generator) getTemplateData(module string) *TemplateData {
 		Module:        module,
 		ModuleName:    getModuleName(),
 		ModuleLower:   strings.ToLower(module),
+		ModulePlural:  pluralize(module),
 		ModuleCapital: moduleCapital,
 		CreateRequest: "Create" + moduleCapital + "Request",
 		UpdateRequest: "Update" + moduleCapital + "Request",
 		Timestamp:     time.Now().Format("2006-01-02"),
+	}
+}
+
+func pluralize(module string) string {
+	module = strings.ToLower(module)
+	switch module {
+	case "category":
+		return "categories"
+	default:
+		return module + "s"
 	}
 }
 

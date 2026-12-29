@@ -6,6 +6,7 @@ A CLI tool to automatically generate and update test files for Go projects follo
 
 | Command | When to Use |
 |---------|-------------|
+| `init` | Create a new Go project folder structure |
 | `go-gen-test-all` | First time setup - generate all tests |
 | `go-gen-module` | Add tests for one specific new module |
 | `go-update-module` | After adding new functions to existing module |
@@ -21,11 +22,21 @@ This CLI tool scans your project's `internal/` directory structure and automatic
 
 ## Installation
 
-The CLI tool is located in `cmd/go-gen/` and uses Go's built-in tooling:
+Install the CLI without cloning the repository:
 
 ```bash
-go run cmd/go-gen/main.go <command>
+go install github.com/Phatthanaphone/go-structure/cmd/go-gen@latest
 ```
+
+Create a new project structure:
+
+```bash
+mkdir my-api
+cd my-api
+go-gen init example.com/my-user/my-api
+```
+
+The complete user guide is available in the repository root README.
 
 
 ## Available Commands
@@ -35,7 +46,7 @@ go run cmd/go-gen/main.go <command>
 Generate complete test files for all modules that don't have tests yet.
 
 ```bash
-go run cmd/go-gen/main.go go-gen-test-all
+go-gen go-gen-test-all
 ```
 
 **What it does:**
@@ -68,7 +79,7 @@ go run cmd/go-gen/main.go go-gen-test-all
 Interactive mode to generate tests for a specific module.
 
 ```bash
-go run cmd/go-gen/main.go go-gen-module
+go-gen go-gen-module
 ```
 
 **What it does:**
@@ -97,7 +108,7 @@ Enter module name to generate tests (or 'cancel' to exit): category
 Check and report missing test functions for a specific existing module.
 
 ```bash
-go run cmd/go-gen/main.go go-update-module
+go-gen go-update-module
 ```
 
 **What it does:**
@@ -138,7 +149,7 @@ Enter module name to update tests (or 'cancel' to exit): user
 Check and report updates needed for ALL modules at once.
 
 ```bash
-go run cmd/go-gen/main.go go-gen-update-all
+go-gen go-gen-update-all
 ```
 
 **What it does:**
@@ -212,7 +223,7 @@ For each module (e.g., `product`), the following test files are generated:
 ### Scenario 1: New Project Setup
 ```bash
 # Generate all test files at once
-go run cmd/go-gen/main.go go-gen-test-all
+go-gen go-gen-test-all
 
 # Run all tests to verify
 go test ./tests/... -v
@@ -228,7 +239,7 @@ go test ./tests/... -v
 #    - internal/requests/order_request.go
 
 # 2. Generate tests for the new module
-go run cmd/go-gen/main.go go-gen-module
+go-gen go-gen-module
 # Enter: order
 
 # 3. Run tests
@@ -241,7 +252,7 @@ go test ./tests/unit/controllers/order_controller_test.go -v
 #    func (s *userService) GetByEmail(email string) (*models.User, error) { ... }
 
 # 2. Check what tests are missing
-go run cmd/go-gen/main.go go-update-module
+go-gen go-update-module
 # Enter: user
 
 # 3. The tool reports missing test: TestUserService_GetByEmail
@@ -252,7 +263,7 @@ go run cmd/go-gen/main.go go-update-module
 ### Scenario 4: Checking All Modules for Updates
 ```bash
 # Check all modules at once
-go run cmd/go-gen/main.go go-gen-update-all
+go-gen go-gen-update-all
 
 # Review the output to see which modules need attention
 ```

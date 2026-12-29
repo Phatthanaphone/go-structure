@@ -18,11 +18,17 @@ Install the CLI:
 
 Go installs the executable as go-gen.
 
-Change to the root directory of your Go project:
+Create a new project directory and initialize its structure:
 
-    cd /path/to/your-project
+    mkdir my-api
+    cd my-api
+    go-gen init example.com/my-user/my-api
 
-Generate tests for every detected module:
+If you omit the module path, the current folder name is used:
+
+    go-gen init
+
+The init command creates the standard directories and a go.mod file. Add your module source files under internal/, then generate tests:
 
     go-gen go-gen-test-all
 
@@ -33,8 +39,8 @@ Run the generated tests:
 ## Requirements
 
 - Go 1.25 or a compatible newer Go version
-- A Go project with a valid go.mod file
-- The project must follow the directory and naming conventions described below
+- An empty directory or an existing Go project
+- The project must follow the directory and naming conventions described below when generating tests
 
 ## Expected project structure
 
@@ -129,6 +135,38 @@ For a released version:
 
 ## Commands
 
+### init [module-path]
+
+Creates the standard Go project structure in the current directory.
+
+    go-gen init example.com/my-user/my-api
+
+The command creates:
+
+    config/
+    database/
+    errs/
+    internal/controllers/
+    internal/models/
+    internal/repositories/
+    internal/requests/
+    internal/responses/
+    internal/services/
+    logs/
+    middleware/
+    migrations/
+    paginates/
+    responses/
+    routes/
+    tests/integration/
+    tests/unit/controllers/
+    tests/unit/services/
+    validation/
+
+It also creates go.mod when one does not already exist. Existing directories and an existing go.mod are preserved.
+
+After initialization, add your models, requests, repositories, services, and controllers. Then use go-gen-test-all to generate tests.
+
 ### go-gen-test-all
 
 Generates all missing controller, service, and repository tests.
@@ -194,9 +232,9 @@ This is useful before opening a pull request or after making changes across seve
 
     go-gen go-gen-setup
 
-This command is intended for developing the generator from a source checkout. It updates the generator's local import path based on the current project's go.mod.
+This is a compatibility alias for init. Prefer:
 
-For the normal installed-CLI workflow, you do not need to run this command. Install the CLI with go install, then run the other commands from your target project root.
+    go-gen init
 
 ## Typical workflows
 
@@ -205,8 +243,14 @@ For the normal installed-CLI workflow, you do not need to run this command. Inst
     # Install once
     go install github.com/Phatthanaphone/go-structure/cmd/go-gen@latest
 
-    # Enter your project
+    # Create and enter your project
+    mkdir my-api
     cd my-api
+
+    # Create the project structure and go.mod
+    go-gen init example.com/my-user/my-api
+
+    # Add your source modules under internal/
 
     # Generate tests for all detected modules
     go-gen go-gen-test-all

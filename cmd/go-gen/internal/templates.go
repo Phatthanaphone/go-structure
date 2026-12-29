@@ -58,7 +58,7 @@ func Test{{.ModuleCapital}}Controller_Create(t *testing.T) {
 		Name: "Test{{.ModuleCapital}}",
 	})
 
-	req := httptest.NewRequest(http.MethodPost, "/{{.ModuleLower}}s/", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/{{.ModulePlural}}/", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := app.Test(req)
@@ -70,7 +70,7 @@ func Test{{.ModuleCapital}}Controller_Create(t *testing.T) {
 func Test{{.ModuleCapital}}Controller_Get(t *testing.T) {
 	app := setup{{.ModuleCapital}}TestApp()
 
-	req := httptest.NewRequest(http.MethodGet, "/{{.ModuleLower}}s/1", nil)
+	req := httptest.NewRequest(http.MethodGet, "/{{.ModulePlural}}/1", nil)
 
 	resp, err := app.Test(req)
 
@@ -81,7 +81,7 @@ func Test{{.ModuleCapital}}Controller_Get(t *testing.T) {
 func Test{{.ModuleCapital}}Controller_List(t *testing.T) {
 	app := setup{{.ModuleCapital}}TestApp()
 
-	req := httptest.NewRequest(http.MethodGet, "/{{.ModuleLower}}s/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/{{.ModulePlural}}/", nil)
 
 	resp, err := app.Test(req)
 
@@ -96,7 +96,7 @@ func Test{{.ModuleCapital}}Controller_Update(t *testing.T) {
 		Name: "Updated{{.ModuleCapital}}",
 	})
 
-	req := httptest.NewRequest(http.MethodPut, "/{{.ModuleLower}}s/1", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPut, "/{{.ModulePlural}}/1", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := app.Test(req)
@@ -108,7 +108,7 @@ func Test{{.ModuleCapital}}Controller_Update(t *testing.T) {
 func Test{{.ModuleCapital}}Controller_Delete(t *testing.T) {
 	app := setup{{.ModuleCapital}}TestApp()
 
-	req := httptest.NewRequest(http.MethodDelete, "/{{.ModuleLower}}s/1", nil)
+	req := httptest.NewRequest(http.MethodDelete, "/{{.ModulePlural}}/1", nil)
 
 	resp, err := app.Test(req)
 

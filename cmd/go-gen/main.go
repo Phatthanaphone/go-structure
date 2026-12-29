@@ -36,8 +36,8 @@ func main() {
 		updateModule()
 	case "go-gen-update-all":
 		updateAll()
-	case "go-gen-setup":
-		setupModule()
+	case "init", "go-gen-setup":
+		setupModule(os.Args[2:])
 	default:
 		printUsage()
 		os.Exit(1)
@@ -50,18 +50,19 @@ func printUsage() {
 	fmt.Println(colorCyan + "╚════════════════════════════════════════════════════════╝" + colorReset)
 	fmt.Println()
 	fmt.Println("Commands:")
-	fmt.Println("  " + colorGreen + "go-gen-setup" + colorReset + "        - Setup go-gen for this project")
+	fmt.Println("  " + colorGreen + "init [module-path]" + colorReset + " - Create a new Go project structure")
 	fmt.Println("  " + colorGreen + "go-gen-test-all" + colorReset + "     - Generate all missing test files")
 	fmt.Println("  " + colorGreen + "go-gen-module" + colorReset + "       - Interactive module selector (generate new)")
 	fmt.Println("  " + colorGreen + "go-update-module" + colorReset + "    - Update existing tests with new functions")
 	fmt.Println("  " + colorGreen + "go-gen-update-all" + colorReset + "   - Check and update ALL modules")
+	fmt.Println("  " + colorGreen + "go-gen-setup" + colorReset + "        - Alias for init")
 	fmt.Println()
 	fmt.Println("Usage:")
-	fmt.Println("  go run cmd/go-gen/main.go go-gen-setup")
-	fmt.Println("  go run cmd/go-gen/main.go go-gen-test-all")
-	fmt.Println("  go run cmd/go-gen/main.go go-gen-module")
-	fmt.Println("  go run cmd/go-gen/main.go go-update-module")
-	fmt.Println("  go run cmd/go-gen/main.go go-gen-update-all")
+	fmt.Println("  go-gen init [module-path]")
+	fmt.Println("  go-gen go-gen-test-all")
+	fmt.Println("  go-gen go-gen-module")
+	fmt.Println("  go-gen go-update-module")
+	fmt.Println("  go-gen go-gen-update-all")
 	fmt.Println()
 }
 
@@ -295,7 +296,47 @@ func updateAll() {
 	fmt.Println()
 }
 
-func setupModule() {
+func setupModule(args []string) {
+	if len(args) > 1 {
+		fmt.Println(colorRed + "❌ Usage: go-gen init [module-path]" + colorReset)
+		os.Exit(1)
+	}
+
+	modulePath := ""
+	if len(args) == 1 {
+		modulePath = strings.TrimSpace(args[0])
+	}
+
+	fmt.Println(colorCyan + "\n🔧 Creating Go project structure..." + colorReset)
+
+	result, err := internal.ScaffoldProject(".", modulePath)
+	if err != nil {
+		fmt.Printf(colorRed+"❌ Failed to initialize project: %v\n"+colorReset, err)
+		os.Exit(1)
+	}
+
+	if result.CreatedGoMod {
+		fmt.Printf(colorGreen+"✅ Created go.mod for module %s\n"+colorReset, result.ModulePath)
+	} else {
+		fmt.Printf(colorYellow+"⏭️  Using existing go.mod module %s\n"+colorReset, result.ModulePath)
+	}
+
+	for _, directory := range result.CreatedDirs {
+		fmt.Printf(colorGreen+"✅ Created %s/\n"+colorReset, directory)
+	}
+
+	fmt.Println()
+	fmt.Println(colorGreen + "╔════════════════════════════════════════════════════════╗" + colorReset)
+	fmt.Println(colorGreen + "║  ✅ Project structure created!                         ║" + colorReset)
+	fmt.Println(colorGreen + "╚════════════════════════════════════════════════════════╝" + colorReset)
+	fmt.Println()
+	fmt.Println("Next steps:")
+	fmt.Println("  1. Add your module files under internal/")
+	fmt.Println("  2. Run: go-gen go-gen-test-all")
+	fmt.Println()
+}
+
+func legacySetupModule() {
 	fmt.Println(colorCyan + "\n🔧 Setting up go-gen for this project..." + colorReset)
 
 	// Read go.mod to get module name

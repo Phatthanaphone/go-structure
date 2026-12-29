@@ -1,0 +1,89 @@
+package internal
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestScaffoldProjectCreatesProjectStructure(t *testing.T) {
+	root := t.TempDir()
+
+	result, err := ScaffoldProject(root, "example.com/catalog")
+	if err != nil {
+		t.Fatalf("ScaffoldProject() error = %v", err)
+	}
+
+	if !result.CreatedGoMod {
+		t.Fatal("expected go.mod to be created")
+	}
+	if result.ModulePath != "example.com/catalog" {
+		t.Fatalf("module path = %q, want %q", result.ModulePath, "example.com/catalog")
+	}
+
+	for _, directory := range scaffoldDirectories {
+		path := filepath.Join(root, directory)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatalf("directory %s was not created: %v", directory, err)
+		}
+		if !info.IsDir() {
+			t.Fatalf("%s is not a directory", directory)
+		}
+	}
+
+	content, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		t.Fatalf("read go.mod: %v", err)
+	}
+	if string(content) != "module example.com/catalog\n\ngo 1.25.0\n" {
+		t.Fatalf("unexpected go.mod content:\n%s", content)
+	}
+}
+
+func TestScaffoldProjectPreservesExistingGoMod(t *testing.T) {
+	root := t.TempDir()
+	goModPath := filepath.Join(root, "go.mod")
+	original := "module existing.example/app\n\ngo 1.24\n"
+	if err := os.WriteFile(goModPath, []byte(original), 0o644); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+
+	result, err := ScaffoldProject(root, "ignored.example/app")
+	if err != nil {
+		t.Fatalf("ScaffoldProject() error = %v", err)
+	}
+
+	if !result.ExistingGoMod {
+		t.Fatal("expected existing go.mod to be detected")
+	}
+	if result.CreatedGoMod {
+		t.Fatal("did not expect existing go.mod to be recreated")
+	}
+	if result.ModulePath != "existing.example/app" {
+		t.Fatalf("module path = %q, want %q", result.ModulePath, "existing.example/app")
+	}
+
+	content, err := os.ReadFile(goModPath)
+	if err != nil {
+		t.Fatalf("read go.mod: %v", err)
+	}
+	if !strings.EqualFold(string(content), original) {
+		t.Fatalf("go.mod was modified:\n%s", content)
+	}
+}
+
+func TestPluralize(t *testing.T) {
+	tests := map[string]string{
+		"category": "categories",
+		"product":  "products",
+		"USER":     "users",
+	}
+
+	for input, want := range tests {
+		if got := pluralize(input); got != want {
+			t.Errorf("pluralize(%q) = %q, want %q", input, got, want)
+		}
+	}
+}
