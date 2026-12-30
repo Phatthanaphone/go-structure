@@ -9,7 +9,7 @@ You need Go 1.25 or newer and a C compiler for SQLite.
 ### 1. Install the CLI
 
 ```bash
-go install github.com/Phatthanaphone/go-structure/cmd/go-gen@main
+go install github.com/Phatthanaphone/go-structure/cmd/go-gen@latest
 ```
 
 ### 2. Check the version
@@ -64,7 +64,7 @@ curl http://localhost:8080/health
 curl -H 'Content-Type: application/json' -d '{"name":"My product"}' http://localhost:8080/examples/
 ```
 
-New projects use UUID v4 IDs. API errors contain a stable code, message and optional field errors. Install with `@main` until a new versioned release is published; `@latest` still resolves to the older tagged release.
+New projects use UUID v4 IDs. API errors contain a stable code, message and optional field errors. CRUD module generation is available from `v0.1.3`.
 
 For an existing project with integer IDs, back up the database, add UUID columns, backfill a UUID for every record, update foreign keys and indexes, then switch the model, repository, service, routes and clients to UUIDs. Check every relationship before removing numeric columns. The CLI does not change existing data or rewrite existing files.
 
@@ -75,6 +75,7 @@ Run these inside your project directory unless creating a new project.
 | Command | Purpose |
 | --- | --- |
 | `go-gen version` | Show the installed version |
+| `go-gen generate module product` | Generate a CRUD module and tests |
 | `go-gen new my-api` | Create a new project |
 | `go-gen init github.com/your-name/my-api` | Scaffold the current directory |
 | `go-gen go-gen-test-all` | Generate missing tests for all existing modules |
@@ -83,35 +84,22 @@ Run these inside your project directory unless creating a new project.
 | `go-gen go-gen-update-all` | Update tests across modules |
 | `go-gen go-gen-setup` | Alias for init |
 
-## Proposed generators
-
-These commands are proposals and are unavailable in the current CLI.
-
-| Proposed command | Purpose |
-| --- | --- |
-| `go-gen generate module product` | Generate a complete CRUD module and tests |
-| `go-gen generate controller product` | Generate the HTTP controller |
-| `go-gen generate service product` | Generate business logic |
-| `go-gen generate repository product` | Generate database access |
-| `go-gen generate model product` | Generate the model |
-| `go-gen generate request product` | Generate request DTOs |
-| `go-gen generate response product` | Generate response DTOs |
-| `go-gen generate tests product` | Generate tests for an existing module |
-
 ## New module generation
 
-Proposed command for a future release
+From the root of a project created with `go-gen new`, run
 
 ```bash
-go-gen generate product
+go-gen generate module product
 ```
 
-This command would create the product model, requests, response DTO, repository,
-service, controller, and unit and integration tests. It is not available in
-the current CLI.
+This creates the product model, requests, response DTO, repository, service,
+controller, and tests. It registers the routes and adds the model to startup
+database migration in the generated main.go. Existing module files are preserved.
+The example uses a name field and UUID v4 IDs. Customize the fields and validation
+for your domain. The command requires the generated main.go wiring.
 
-For now, create the source files first, then generate missing tests from the
-project root.
+Start the API with `go run .` and use `/products/` for the new endpoints.
+Run the tests with
 
 ```bash
 go-gen go-gen-test-all

@@ -37,6 +37,15 @@ func main() {
 		fmt.Println("go-gen", version)
 	case "new":
 		newProject(os.Args[2:])
+	case "generate":
+		if len(os.Args) != 4 || os.Args[2] != "module" {
+			fmt.Fprintln(os.Stderr, "Usage: go-gen generate module <name>")
+			os.Exit(1)
+		}
+		if err := internal.GenerateCRUDModule(os.Args[3]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
 	case "go-gen-test-all":
 		generateAll()
 	case "go-gen-module":
@@ -60,6 +69,7 @@ func printUsage() {
 	fmt.Println()
 	fmt.Println("Commands:")
 	fmt.Println("  version - Show installed version")
+	fmt.Println("  generate module <name> - Generate CRUD code and tests")
 	fmt.Println("  " + colorGreen + "new <project> [--module path]" + colorReset + " - Create a new project")
 	fmt.Println("  " + colorGreen + "init [module-path]" + colorReset + " - Create a new Go project structure")
 	fmt.Println("  " + colorGreen + "go-gen-test-all" + colorReset + "     - Generate all missing test files")
